@@ -74,12 +74,12 @@ aside {font-size:.875rem; margin:1rem 0}
 
 def write_page(path, title, content):
     out = [
-        "---", "layout: none", f'title: "{title} — 선립"', "---",
+        "---", "layout: none", f'title: "{title} — 선립"', "---", "{::nomarkdown}",
         '<!doctype html><html lang="ko"><head><meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width,initial-scale=1">',
         f'<title>{title} — 선립</title><style>{style}</style></head><body><main>',
         *content,
-        '</main></body></html>', '',
+        '</main></body></html>', '{:/nomarkdown}', '',
     ]
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(out))
