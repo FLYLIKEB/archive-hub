@@ -1,9 +1,11 @@
 # -*- coding: utf-8 -*-
-"""archive/index.md — 5개 카테고리 목차 자동 생성."""
+"""아카이브 전체 목차와 프론트 · 디자인 폴더 목차를 생성한다."""
+from html import escape
+from urllib.parse import quote
 import os
 import re
 
-ARCHIVE = "/workspace/work/FLYLIKEB.github.io/archive"
+ARCHIVE = os.environ.get("ARCHIVE_DIR", "/workspace/work/FLYLIKEB.github.io/archive")
 
 CATS = [
     ("agent-workflows", "🧭", "에이전트 워크플로 · 터미널 · 메모리",
@@ -47,28 +49,59 @@ def short_date(d):
     return p[1] + "." + p[2] if len(p) == 3 else d
 
 
-out = [
-    "---",
-    'title: "아카이브 — 선립"',
-    "---",
-    "",
-    "# 아카이브",
-    "",
-    "공유받은 링크와 자료를 주제별로 정리해 둔 곳입니다. 5개 폴더, 20편.",
-    "",
-]
-for key, emoji, label, _blurb in CATS:
-    out.append("- %s [%s](#%s)" % (emoji, label, key))
-out.append("")
-out.append("> 예전 주소(`/archive/<파일>.html`, `/archive/skills-plugins/<파일>.html`)로 들어와도 새 주소로 자동 이동합니다.")
-out.append("")
+style = """
+* {box-sizing:border-box}
+body {margin:0; background:#f8f5ee; color:#29251f; font:1rem/1.65 system-ui,sans-serif; word-break:keep-all; overflow-wrap:anywhere}
+main {max-width:64rem; margin:auto; padding:clamp(1.25rem,5vw,4.5rem)}
+header {border-top:4px solid #832f34; padding-top:1.25rem}
+h1,h2,li a {font-family:Georgia,'AppleMyungjo','Batang',serif}
+h1 {font-size:clamp(3rem,8vw,6rem); line-height:1.15; margin:.25em 0}
+h2 {font-size:clamp(1.6rem,4vw,2.4rem); line-height:1.35; margin:0}
+small,time {color:#80343b; font:500 .85rem/1.5 system-ui,sans-serif; white-space:nowrap}
+nav {display:flex; flex-wrap:wrap; gap:.3rem 1.4rem; border-block:1px solid #bbb1a3; padding:.7rem 0}
+a {color:inherit; text-underline-offset:.25em}
+nav a {padding:.35rem 0; font-size:.9rem}
+a:hover,a:focus-visible {color:#832f34}
+section {margin:3rem 0; scroll-margin-top:1rem}
+section>p,li p,aside {color:#635b50}
+ul {list-style:none; padding:0}
+li {display:grid; grid-template-columns:3.2rem 1fr; gap:.5rem; padding:1rem 0; border-top:1px solid #d6cec0}
+li a {font-size:1.22rem; font-weight:bold}
+li p {margin:.3rem 0 0}
+aside {font-size:.875rem; margin:1rem 0}
+"""
 
+
+def write_page(path, title, content):
+    out = [
+        "---", "layout: none", f'title: "{title} — 선립"', "---",
+        '<!doctype html><html lang="ko"><head><meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width,initial-scale=1">',
+        f'<title>{title} — 선립</title><style>{style}</style></head><body><main>',
+        *content,
+        '</main></body></html>', '',
+    ]
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(out))
+
+
+def article_rows(rows, prefix=""):
+    for date, title, summary, slug in rows:
+        yield (
+            f'<li><time>{escape(short_date(date))}</time><div>'
+            f'<a href="{prefix}{quote(slug)}.html">{escape(title)}</a>'
+            f'<p>{escape(summary)}</p></div></li>'
+        )
+
+
+sections = []
+navigation = []
 total = 0
 for key, emoji, label, blurb in CATS:
     folder = os.path.join(ARCHIVE, key)
     rows = []
     for name in sorted(os.listdir(folder)):
-        if not name.endswith(".md"):
+        if name == "index.md" or not name.endswith(".md"):
             continue
         meta, title = read_meta(os.path.join(folder, name))
         slug = name[:-3]
@@ -77,22 +110,23 @@ for key, emoji, label, blurb in CATS:
         rows.append((date, title, summary, slug))
     rows.sort(key=lambda r: r[0], reverse=True)
     total += len(rows)
-    out.append("")
-    out.append('<a id="%s"></a>' % key)
-    out.append("")
-    out.append("## %s %s · %d편" % (emoji, label, len(rows)))
-    out.append("")
-    out.append(blurb)
-    out.append("")
-    out.append("| 날짜 | 글 | 기능 |")
-    out.append("|---|---|---|")
-    for date, title, summary, slug in rows:
-        out.append("| %s | [%s](%s/%s.html) | %s |" % (short_date(date), title, key, slug, summary))
-    out.append("")
+    navigation.append(f'<a href="#{key}">{label} <small>{len(rows)}</small></a>')
+    sections.append(f'<section id="{key}"><h2>{label} <small>{len(rows)}편</small></h2><p>{blurb}</p><ul>')
+    sections.extend(article_rows(rows, key + "/"))
+    sections.append('</ul>')
+    if key == "frontend-design":
+        write_page(os.path.join(folder, "index.md"), label, [
+            '<nav aria-label="상위 폴더"><a href="../#frontend-design">← 전체 아카이브</a></nav>',
+            f'<header><h1>{label}</h1><p>{blurb}</p><p>{len(rows)}편</p></header>',
+            '<ul>', *article_rows(rows), '</ul>',
+        ])
+        sections.append('<a href="frontend-design/">프론트 · 디자인 폴더 열기 →</a>')
+    sections.append('</section>')
 
-out.append("")
-
-assert total == 20, total
-with open(os.path.join(ARCHIVE, "index.md"), "w", encoding="utf-8") as f:
-    f.write("\n".join(out))
+write_page(os.path.join(ARCHIVE, "index.md"), "아카이브", [
+    f'<header><h1>아카이브</h1><p>공유받은 링크와 자료를 주제별로 정리해 둔 곳입니다. {len(CATS)}개 폴더, {total}편.</p></header>',
+    '<nav aria-label="주제별 폴더">', *navigation, '</nav>',
+    *sections,
+    '<aside>예전 주소로 들어와도 새 주소로 자동 이동합니다.</aside>',
+])
 print("index.md written, total", total)

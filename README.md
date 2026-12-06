@@ -15,7 +15,7 @@ archive-hub/
 ├── automation/
 │   └── daily-trend-briefing.md    # 매일 08:15 자동화의 원본 프롬프트·실행 규칙
 ├── scripts/
-│   ├── make_index.py              # archive/index.md 목차 자동 생성 (5개 카테고리 표)
+│   ├── make_index.py              # 전체 목차와 frontend-design 폴더 목차 생성
 │   └── make_redirects.py          # 옛 주소(/archive/<slug>, /archive/skills-plugins/<slug>) → 새 주소 리다이렉트 문서 생성
 └── README.md
 ```
@@ -76,7 +76,7 @@ python3 app.py          # http://localhost:5000
 | `FLYLIKEB.github.io/archive/` | **원본.** 마크다운 글이 사는 곳이자 공개 사이트(`flylikeb.github.io/archive/`) |
 | 이 저장소 | **도구.** 그 원본을 읽어 보여 주는 미니앱 코드, 자동화 프롬프트, 목차·리다이렉트 생성 스크립트 |
 
-글은 `FLYLIKEB.github.io`에만 쌓이고, 이 저장소는 글을 복제하지 않습니다. 목차(`index.md`)는 사이트 쪽 파일이므로 `scripts/make_index.py`가 원본 체크아웃에서 실행됩니다(스크립트 상단 `ARCHIVE` 경로 상수). `make_index.py`는 현재 20편 기준 `assert total == 20`이 걸려 있으니, 글이 늘면 그 숫자를 함께 고쳐 주세요.
+글은 `FLYLIKEB.github.io`에만 쌓이고, 이 저장소는 글을 복제하지 않습니다. 목차는 사이트 쪽 파일입니다. `ARCHIVE_DIR=/사이트/체크아웃/archive python3 scripts/make_index.py`로 전체 목차와 프론트·디자인 목차를 갱신합니다. 편수는 원본 글에서 계산합니다.
 
 ## 보안
 
