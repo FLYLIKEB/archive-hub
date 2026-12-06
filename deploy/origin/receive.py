@@ -12,7 +12,7 @@ import sys
 import tempfile
 import time
 from urllib.parse import urlencode
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 import zipfile
 
 ROOT = Path("/opt/archive-hub/runtime")
@@ -31,7 +31,8 @@ def activate(target):
 
 
 def read_url(base, path):
-    with urlopen(base + path, timeout=20) as response:
+    request = Request(base + path, headers={"User-Agent": "ArchiveHub-Deployment/1.0"})
+    with urlopen(request, timeout=20) as response:
         return response.read()
 
 
@@ -40,8 +41,8 @@ def check(base, revision, release):
         try:
             if json.loads(read_url(base, "/api/version"))["release"] == revision:
                 break
-        except OSError:
-            pass
+        except OSError as error:
+            print(f"Waiting for {base}: {error}", file=sys.stderr)
         time.sleep(1)
     else:
         raise RuntimeError("API did not start with the expected revision")
