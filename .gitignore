@@ -1,0 +1,14 @@
+# 아카이브 허브 런타임 캐시
+bodies/
+archive-cache.json
+archive-cache.json.tmp
+
+# 파이썬
+__pycache__/
+*.pyc
+
+# 임시·백업
+*.tmp
+*.bak
+*-backup/
+.env
