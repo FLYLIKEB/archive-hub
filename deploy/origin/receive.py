@@ -46,8 +46,13 @@ def check(base, revision, release):
         time.sleep(1)
     else:
         raise RuntimeError("API did not start with the expected revision")
-    if read_url(base, "/") != (release / "index.html").read_bytes():
-        raise RuntimeError("Origin served different HTML")
+    page = read_url(base, "/")
+    if base == "https://archive.zenleaf.cc":
+        # The edge can inject its analytics script on a separate line.
+        page = re.sub(rb'^<script [^>]*src="https://static\.cloudflareinsights\.com/beacon\.min\.js/[^"]+"[^>]*></script>\r?\n',
+                      b"", page, flags=re.MULTILINE)
+    if page != (release / "index.html").read_bytes():
+        raise RuntimeError(f"{base} served different application HTML")
     listing = json.loads(read_url(base, "/api/load"))
     if not listing["articles"] or listing["total"] != len(listing["articles"]):
         raise RuntimeError("Article list is unavailable")
