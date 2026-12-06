@@ -142,6 +142,11 @@
   .topic-column .card-cover,.mag-shelf .card-cover{grid-column:1;grid-row:1/3;align-self:center;width:46px;height:38px;margin:0;border-radius:6px}
   .topic-column .meta,.mag-shelf .meta{grid-column:2;justify-content:flex-end;gap:6px}
   .topic-column .card h3,.mag-shelf .card h3{grid-column:2;font-size:14px;line-height:1.38;margin:2px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .topic-column .card h3{display:block;overflow:visible}
+  .topic-column .card{grid-template-columns:minmax(0,1fr) 38px}
+  .topic-column .card-cover{grid-column:2;width:38px;height:34px}
+  .topic-column .meta,.topic-column .card h3{grid-column:1}
+  .topic-column .meta{justify-self:start}
   .topic-column .tags,.topic-column .cat,.topic-column .card p,.mag-shelf .tags,.mag-shelf .card p{display:none}
   .mag-shelf .group{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:2px 14px;padding:4px 10px;background:var(--surface);border-radius:14px}
   @media(min-width:1100px){.reading-layout:has(.sheet:not([hidden])) .topic-board{grid-template-columns:1fr}}
