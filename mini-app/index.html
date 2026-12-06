@@ -36,6 +36,8 @@
 
   /* header */
   header.top{padding:clamp(32px,6vw,72px) 0 24px;border-bottom:3px double var(--ink)}
+  .hub-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .hub-heading a{color:var(--accent);font-size:14px;text-underline-offset:.2em;padding-block:6px}
   .kicker{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
   h1{font-family:var(--serif);font-weight:600;font-size:clamp(36px,6vw,64px);line-height:1.2;letter-spacing:-.015em;margin:0}
 
@@ -154,7 +156,7 @@
 <div class="wrap">
   <header class="top">
     <p class="kicker">선립 아카이브 · <span id="totalKicker">불러오는 중</span></p>
-    <h1>아카이브 허브</h1>
+    <div class="hub-heading"><h1>아카이브 허브</h1><a href="https://work.zenleaf.cc/">업무 허브 <span aria-hidden="true">→</span></a></div>
   </header>
 
   <div class="controls" id="controls">
