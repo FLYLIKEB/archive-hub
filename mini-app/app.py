@@ -364,6 +364,11 @@ def _public(cache):
 
 # ---------------------------------------------------------------- routes
 
+@app.get("/api/version")
+def version():
+    return jsonify(release=os.environ.get("ARCHIVE_RELEASE", "local"))
+
+
 @app.get("/api/load")
 def load():
     return jsonify(_public(_load_articles()))

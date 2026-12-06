@@ -1,0 +1,47 @@
+name: Archive origin
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: archive-origin
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test the release
+        working-directory: mini-app
+        run: |
+          python3 -m venv "$RUNNER_TEMP/test-env"
+          "$RUNNER_TEMP/test-env/bin/pip" install -r requirements.txt
+          "$RUNNER_TEMP/test-env/bin/python" ../deploy/origin/test_app.py
+          python3 -m py_compile app.py ../deploy/origin/receive.py
+          python3 -c "from pathlib import Path; import re; print(re.search(r'<script>(.*?)</script>', Path('index.html').read_text(), re.S)[1])" | node --check -
+          zip -0 "$RUNNER_TEMP/archive.zip" app.py requirements.txt index.html
+      - name: Install and verify the origin
+        env:
+          SSH_KEY: ${{ secrets.ARCHIVE_ORIGIN_SSH_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" != "$GITHUB_SHA" ]; then
+            echo "A newer main revision exists; rerun from main to deploy."
+            exit 1
+          fi
+          umask 077
+          identity="$RUNNER_TEMP/archive-identity"
+          trap 'rm -f "$identity"' EXIT
+          printf '%s\n' "$SSH_KEY" > "$identity"
+          ssh -i "$identity" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=15 \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile=deploy/origin/known_hosts \
+            archive-hub-ci@3.39.48.139 "deploy $GITHUB_SHA" < "$RUNNER_TEMP/archive.zip"
