@@ -7,6 +7,8 @@ import re
 
 ARCHIVE = os.environ.get("ARCHIVE_DIR", "/workspace/work/FLYLIKEB.github.io/archive")
 
+FOLDER_LINK = {"frontend-design": "프론트 · 디자인", "devops-infra": "DevOps · 서버"}
+
 CATS = [
     ("agent-workflows", "🧭", "에이전트 워크플로 · 터미널 · 메모리",
      "AI 에이전트를 실제로 굴리는 법 — 스킬·플러그인 생태계, 터미널·병렬 실행 세팅, 사내 코드·메신저 온보딩, 장기 기억 설계."),
@@ -18,6 +20,8 @@ CATS = [
      "UI/UX, 디자인 시스템, 레퍼런스 사이트와 디자인 결과물을 뽑아내는 스킬."),
     ("3d-game", "🎮", "3D · 게임",
      "Three.js·셰이더, 로우폴리 제작 과정, 1인 게임용 에셋 생성 도구."),
+    ("devops-infra", "🛠️", "DevOps · CI/CD · 서버",
+     "GitHub Actions, CI/CD 파이프라인, 원격 서버·SSH·보안 운영."),
 ]
 
 
@@ -114,13 +118,13 @@ for key, emoji, label, blurb in CATS:
     sections.append(f'<section id="{key}"><h2>{label} <small>{len(rows)}편</small></h2><p>{blurb}</p><ul>')
     sections.extend(article_rows(rows, key + "/"))
     sections.append('</ul>')
-    if key == "frontend-design":
+    if key in ("frontend-design", "devops-infra"):
         write_page(os.path.join(folder, "index.md"), label, [
-            '<nav aria-label="상위 폴더"><a href="../#frontend-design">← 전체 아카이브</a></nav>',
+            f'<nav aria-label="상위 폴더"><a href="../#{key}">← 전체 아카이브</a></nav>',
             f'<header><h1>{label}</h1><p>{blurb}</p><p>{len(rows)}편</p></header>',
             '<ul>', *article_rows(rows), '</ul>',
         ])
-        sections.append('<a href="frontend-design/">프론트 · 디자인 폴더 열기 →</a>')
+        sections.append(f'<a href="{key}/">{FOLDER_LINK.get(key, key)} 폴더 열기 →</a>')
     sections.append('</section>')
 
 write_page(os.path.join(ARCHIVE, "index.md"), "아카이브", [

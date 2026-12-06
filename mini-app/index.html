@@ -39,12 +39,14 @@
   [data-cat="qa-release"]{--tone:#08715c}
   [data-cat="frontend-design"]{--tone:#8051a0}
   [data-cat="3d-game"]{--tone:#a33f60}
+  [data-cat="devops-infra"]{--tone:#1f6f78}
   @media(prefers-color-scheme:dark){
     [data-cat="agent-workflows"]{--tone:#92c4ff}
     [data-cat="review-security"]{--tone:#edb188}
     [data-cat="qa-release"]{--tone:#80d4ba}
     [data-cat="frontend-design"]{--tone:#c6a6f1}
     [data-cat="3d-game"]{--tone:#f6a5c3}
+    [data-cat="devops-infra"]{--tone:#7fd3d8}
   }
   .chip:not([data-cat="all"])::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--tone)}
   .overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-bottom:10px}
@@ -326,7 +328,7 @@
 
   /* ---------- list ---------- */
   function fallbackCover(key){
-    var topics = ["agent-workflows","review-security","qa-release","frontend-design","3d-game"];
+    var topics = ["agent-workflows","review-security","qa-release","frontend-design","3d-game","devops-infra"];
     return "https://flylikeb.github.io/archive/assets/covers/"+(topics.includes(key) ? key : "general")+".webp";
   }
   function cardHtml(a){

@@ -75,6 +75,12 @@ CATEGORY_META = {
         "label": "3D · 게임",
         "blurb": "Three.js·셰이더, 로우폴리 제작 과정, 1인 게임용 에셋 생성 도구",
     },
+    "devops-infra": {
+        "emoji": "🛠️",
+        "short": "DevOps·서버",
+        "label": "DevOps · CI/CD · 서버",
+        "blurb": "GitHub Actions, CI/CD 파이프라인, 원격 서버·SSH·보안 운영",
+    },
 }
 CAT_ORDER = list(CATEGORY_META)
 FALLBACK_EMOJI = "📁"
