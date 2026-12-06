@@ -85,6 +85,17 @@ CATEGORY_META = {
 CAT_ORDER = list(CATEGORY_META)
 FALLBACK_EMOJI = "📁"
 REDIRECT_MARK = 'http-equiv="refresh"'
+
+LIQUID_MARKER_RE = re.compile(r"^[ \t]*\{%\s*(?:end)?raw\s*%\}[ \t]*\r?\n?", re.M)
+LIQUID_MARKER_INLINE_RE = re.compile(r"\{%\s*(?:end)?raw\s*%\}")
+
+
+def _strip_liquid_markers(text):
+    """Jekyll 전용 {% raw %} 표시는 다른 렌더러에서 보이지 않게 지운다."""
+    text = LIQUID_MARKER_RE.sub("", text)
+    return LIQUID_MARKER_INLINE_RE.sub("", text)
+
+
 ARTICLE_RE = re.compile(r"^([A-Za-z0-9._-]+)/([A-Za-z0-9._-]+)\.md$")
 
 
@@ -493,6 +504,7 @@ def article():
     if text is None:
         return jsonify(error="not found"), 404
     meta, body = _front_matter(text)
+    body = _strip_liquid_markers(body)
     if _is_redirect(text, meta):
         return jsonify(error="not found"), 404
     art = _parse(path, text)
