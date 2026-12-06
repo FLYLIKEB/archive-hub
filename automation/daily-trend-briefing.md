@@ -20,6 +20,7 @@ flexible: true
 
 3. **GitHub 아카이브 추가 (`work/FLYLIKEB.github.io`)**:
    - `work/FLYLIKEB.github.io`에서 `git pull --rebase` 후, 3가지를 묶은 오늘의 트렌드 아카이브 문서를 주제에 맞는 폴더(주로 `archive/agent-workflows/YYYY-MM-DD-daily-trending-tools.md`, 보안·리뷰 위주면 `review-security/`, QA·테스트면 `qa-release/`, 프론트/디자인이면 `frontend-design/`, 3D/게임이면 `3d-game/`)에 작성한다.
+   - 새 글을 처음 저장할 때 원문에서 글의 주제를 보여 주는 제품 화면이나 사진 한 장을 골라 Markdown 머리말에 `image: "이미지의 공개 HTTPS 절대 주소"`를 적는다. 주소를 로그인 없이 열어 실제 이미지와 내용을 확인한다. 원문에 쓸 만한 이미지가 없으면 이번 글에서 소개하는 도구 화면을 직접 캡처해 사이트에 함께 저장하고 그 공개 주소를 넣는다. 공개 전에 캡처에서 개인정보·토큰이 보이는지 확인한다.
    - 공개 저장소이므로 회사명·입사일·개인정보는 절대 넣지 않는다.
    - `archive/index.md` 목록도 함께 최신화하고 커밋·푸시한 뒤 라이브 `.html` URL이 HTTP 200으로 뜨는지 확인한다.
    - `mini-app call ca2e4ccb-c8fd-45c0-84f6-d53fa2bed69c GET "api/refresh?force=1"`을 호출해 `아카이브 허브` 미니앱에도 새 글이 즉시 들어가도록 갱신한다.

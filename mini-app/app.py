@@ -13,12 +13,14 @@ from its folder name. Old-address redirect documents (`meta refresh`) and
 `index.md` are skipped, so a folder left with nothing but redirects disappears.
 """
 
+import ipaddress
 import json
 import os
 import re
 import time
 import urllib.error
 import urllib.request
+from urllib.parse import quote, urljoin, urlsplit
 
 from flask import Flask, jsonify, request
 
@@ -164,6 +166,63 @@ def _summary(meta, body):
     return ""
 
 
+def _cover_url(source, path):
+    source = source.strip()
+    if not source or any(ord(char) < 32 for char in source) or "\\" in source:
+        return ""
+    if source.startswith("//"):
+        source = "https:" + source
+    elif source.startswith("/"):
+        source = RAW + source.lstrip("/")
+    else:
+        source = urljoin(RAW + "archive/" + path, source)
+    try:
+        url = urlsplit(source)
+        host = (url.hostname or "").lower().rstrip(".")
+        if url.scheme != "https" or not host or url.username or url.password or url.port not in (None, 443):
+            return ""
+        if "." not in host or host.endswith((".localhost", ".local", ".internal")):
+            return ""
+        try:
+            if not ipaddress.ip_address(host).is_global:
+                return ""
+        except ValueError:
+            pass
+        if host == "shields.io" or host.endswith(".shields.io") or re.search(
+            r"/(?:badge[s]?|pixel|tracking|spacer)(?:[/._-]|$)|/badge\.svg$", url.path, re.I
+        ):
+            return ""
+        return url._replace(path=quote(url.path, safe="/:@!$&'()*+,;=%-._~")).geturl()
+    except ValueError:
+        return ""
+
+
+def _default_cover(path):
+    category = path.split("/", 1)[0]
+    return SITE + "assets/covers/" + (category if category in CATEGORY_META else "general") + ".webp"
+
+
+def _article_image(meta, body, path):
+    for key in ("image", "thumbnail", "cover", "og_image"):
+        url = _cover_url(meta.get(key, ""), path)
+        if url:
+            return url
+    # Documentation often demonstrates image syntax inside code blocks.
+    prose = re.sub(r"(?ms)^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?^ {0,3}\1[ \t]*$", "", body)
+    for match in re.finditer(r"""!\[[^\]]*\]\(\s*(?:<([^>]+)>|([^\s)]+))|<img\b[^>]*>""", prose, re.I):
+        source = match[1] or match[2]
+        if source is None:
+            tag = match[0]
+            if re.search(r"""\b(?:width|height)\s*=\s*["']?(?:0|1)[ "']*(?:/?>|\s)""", tag, re.I):
+                continue
+            src = re.search(r"""\ssrc\s*=\s*(["'])(.*?)\1""", tag, re.I)
+            source = src[2] if src else ""
+        url = _cover_url(source, path)
+        if url:
+            return url
+    return _default_cover(path)
+
+
 def _parse(path, text):
     """path like 'agent-workflows/2026-12-06-foo.md' -> article dict."""
     folder, name = path.split("/", 1)
@@ -177,6 +236,7 @@ def _parse(path, text):
         "title": _title(meta, body),
         "date": date,
         "summary": _summary(meta, body),
+        "image": _article_image(meta, body, path),
         "tags": _tags(meta, text)[:6],
         "url": SITE + folder + "/" + slug + ".html",
     }
@@ -189,7 +249,20 @@ def _body_path(sha):
 def _read_cache():
     try:
         with open(CACHE_PATH, encoding="utf-8") as f:
-            return json.load(f)
+            cache = json.load(f)
+        for article in cache.get("articles", []):
+            if "image" in article:
+                continue
+            path = article["path"]
+            sha = cache.get("shas", {}).get(path)
+            original = _body_path(sha) if sha else os.path.join(LOCAL_ARCHIVE, path)
+            try:
+                with open(original, encoding="utf-8") as body_file:
+                    meta, body = _front_matter(body_file.read())
+                article["image"] = _article_image(meta, body, path)
+            except OSError:
+                article["image"] = _default_cover(path)
+        return cache
     except Exception:
         return None
 
